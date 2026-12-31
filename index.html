@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>พั้นชี่ คุณเตงเป็นแฟนกันได้ยัง?</title>
+<meta name="claude:search" content="หน้าขอเป็นแฟนช่วงปีใหม่ ปุ่มปฏิเสธวิ่งหนี รูปแมวเปลี่ยนเป็นเศร้า และใส่ GIF เองได้ Ask-out page with a runaway No button.">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffd9e6;--card:#fff;--ink:#3b2440;--yes:#e8305f;--no:#a9e1f5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#2a1630;--card:#412649;--ink:#ffeef5;--no:#2f627a;color-scheme:dark}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Mali,sans-serif;display:grid;place-items:center;padding:16px;overflow:hidden}
+main{position:relative;z-index:2;background:var(--card);border-radius:28px;width:min(360px,100%);padding:20px;text-align:center}
+#pic{width:200px;height:200px;margin:8px auto;display:block;object-fit:contain}
+h1{font-size:1.5rem;margin:8px 0 14px;overflow-wrap:anywhere}
+button{font:700 1.1rem Mali,sans-serif;border:0;border-radius:14px;padding:12px 24px;cursor:pointer;color:var(--ink)}
+#yes{background:var(--yes);color:#fff;width:100%}
+#no{background:var(--no);margin-top:12px;touch-action:none}
+#no.run{position:fixed;z-index:5;margin:0;transition:left .18s,top .18s}
+p{margin:8px 0;font-size:.85rem}
+.tag{position:fixed;z-index:1;padding:4px 10px;border-radius:8px;color:#fff;font-size:.8rem;white-space:nowrap;pointer-events:none}
+</style></head><body>
+<main>
+<p id="count"></p>
+<img id="pic" alt="แมวถามคำตอบ">
+<h1 id="q"></h1>
+<button id="yes">เป็น</button>
+<button id="no">ไม่เป็น</button>
+<p id="times" aria-live="polite"></p>
+<p id="info">กด “เป็น” แล้ว คำตอบและรูปหลักฐานจะส่งให้เค้าทันที</p>
+</main>
+<script>
+// วาง Discord webhook URL ของคุณระหว่างเครื่องหมาย ' '
+const WEBHOOK='https://discord.com/api/webhooks/1588137391753797742/ZaiFIn6pIm2eA9hdeT2B_79YQkUNw1fnoFnB1SSsBkYctbesy_QEZKu42NLF648O9Vdk';
+const $=s=>document.querySelector(s);
+function cat(mood){
+ const eyes=mood==='happy'?'<path d="M62 98q12-16 24 0M114 98q12-16 24 0" fill="none" stroke="#3b2440" stroke-width="6" stroke-linecap="round"/>':'<circle cx="74" cy="98" r="13" fill="#3b2440"/><circle cx="126" cy="98" r="13" fill="#3b2440"/><circle cx="79" cy="93" r="5" fill="#fff"/><circle cx="131" cy="93" r="5" fill="#fff"/>';
+ const mouth={ask:'M88 128q6 8 12 0q6 8 12 0',sad:'M84 138q16-18 32 0',happy:'M80 122q20 30 40 0z'}[mood];
+ const tear=mood==='sad'?'<path d="M62 112q-14 22 0 26q14-4 0-26M138 112q-14 22 0 26q14-4 0-26" fill="#5cc4ee"/>':'';
+ return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><path d="M36 90L40 22l48 34h24l48-34 4 68q14 90-64 90T36 90z" fill="#ffc98b"/>'+eyes+tear+'<path d="'+mouth+'" fill="none" stroke="#3b2440" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="124" r="10" fill="#ff8fab"/><circle cx="150" cy="124" r="10" fill="#ff8fab"/></svg>');
+}
+const DEF='จะสิ้นปีแล้ว มาเป็นแฟนกันได้ยัง?';
+let n=0,done=false,last=0;
+const pic=m=>$('#pic').src=cat(m);
+const MSG='ตกลง! เป็นแฟนกันแล้วนะ 💕';
+const now=new Date(),days=Math.ceil((new Date(now.getFullYear()+1,0,1)-now)/864e5);
+$('#count').textContent=now.getMonth()===0?'สวัสดีปีใหม่':days<=1?'คืนนี้จะขึ้นปีใหม่แล้ว':'อีก '+days+' วันจะขึ้นปีใหม่';
+const words=['นะๆๆ','งอนแล้วนะ','คิดใหม่ได้ไหม','พลีสสส','เดี๋ยวเลี้ยงหมูกระทะ','กดผิดใช่ไหม','สงสารเค้าหน่อย','จะดูแลอย่างดีเลย','ใจร้ายอะ'];
+const colors=['#e8305f','#f2811d','#1f9e5a','#2b7de0','#8b47d6','#c52d9c'];
+const pick=a=>a[Math.random()*a.length|0];
+function run(e){
+ e.preventDefault();
+ if(done||Date.now()-last<250)return;last=Date.now();
+ const b=$('#no'),r=b.getBoundingClientRect(),y=$('#yes').getBoundingClientRect();
+ if(!b.classList.contains('run')){b.style.left=r.left+'px';b.style.top=r.top+'px';document.body.append(b);b.classList.add('run');b.offsetWidth}
+ let x,t,i=0;
+ do{x=10+Math.random()*(innerWidth-r.width-20);t=50+Math.random()*(innerHeight-r.height-120)}
+ while(++i<40&&((x<y.right&&x+r.width>y.left&&t<y.bottom&&t+r.height>y.top)||Math.hypot(x-r.left,t-r.top)<110));
+ b.style.left=x+'px';b.style.top=t+'px';
+ n++;pic('sad');$('#times').textContent='ปุ่มหนีไปแล้ว '+n+' ครั้ง';
+ for(let k=0;k<6&&document.querySelectorAll('.tag').length<150;k++){
+  const s=document.createElement('span');s.className='tag';s.textContent=pick(words);
+  s.style.cssText=`left:${Math.random()*90-5}%;top:${Math.random()*97}%;background:${pick(colors)};rotate:${Math.random()*24-12}deg`;
+  document.body.append(s)}
+}
+['pointerenter','pointerdown','click'].forEach(v=>$('#no').addEventListener(v,run));
+$('#yes').onclick=()=>{done=true;pic('happy');$('#no').remove();$('#yes').hidden=true;
+ document.querySelectorAll('.tag').forEach(s=>s.remove());
+ $('#q').textContent='เย้! เป็นแฟนกันแล้วนะ';$('#info').hidden=true;$('#times').textContent='กำลังส่งคำตอบ…';
+ proof();};
+$('#q').textContent=DEF;pic('ask');
+async function proof(){
+ try{
+  const c=document.createElement('canvas');c.width=720;c.height=900;const g=c.getContext('2d');
+  const img=new Image();img.src=cat('happy');await img.decode();await document.fonts.ready;
+  g.fillStyle='#ffd9e6';g.fillRect(0,0,720,900);g.fillStyle='#fff';g.fillRect(50,50,620,800);
+  g.drawImage(img,160,100,400,400);g.fillStyle='#3b2440';g.textAlign='center';
+  g.font='700 44px Mali,sans-serif';g.fillText('เย้! เป็นแฟนกันแล้วนะ',360,600);
+  g.font='500 28px Mali,sans-serif';g.fillText('ตอบตกลงเมื่อ '+new Date().toLocaleString('th-TH'),360,680);
+  g.fillText('ปุ่มไม่เป็นหนีไป '+n+' ครั้ง',360,730);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const f=new FormData();
+  f.append('payload_json',JSON.stringify({content:'ตกลง! เป็นแฟนกันแล้วนะ 💕'}));
+  f.append('files[0]',blob,'proof.png');
+  const res=await fetch(WEBHOOK,{method:'POST',body:f});
+  if(!WEBHOOK||!res.ok)throw 0;
+  $('#times').textContent='ส่งคำตอบให้เค้าแล้ว';
+ }catch(e){$('#times').textContent='ส่งไม่สำเร็จ แคปหน้านี้ส่งให้เค้าแทนนะ'}
+}
+</script>
+</body></html>
